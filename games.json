@@ -2138,6 +2138,54 @@
         ]
       },
       "status": "published"
+    },
+    {
+      "id": 46,
+      "slug": "ballroom",
+      "title": "Bang Bang Ballroom",
+      "description": "He built himself a $400 million ballroom. You brought a rocket launcher. Twelve missions and twelve ways to bring Trump's ballroom down, live on BNN, with nobody inside. A parody.",
+      "cover": "/covers/ballroom.webp",
+      "hoverGif": "/game-gifs/ballroom.gif",
+      "tags": [
+        "political",
+        "funny"
+      ],
+      "catalogOrder": 46,
+      "publishedAt": "2026-12-09",
+      "deviceSupport": {
+        "mobile": true,
+        "tablet": true,
+        "desktop": true
+      },
+      "leaderboard": {
+        "enabled": true,
+        "direction": "desc",
+        "variants": [
+          "bill"
+        ],
+        "boards": [
+          {
+            "variant": "bill",
+            "label": "Damage bill",
+            "metric": "damageBill",
+            "metricLabel": "Biggest itemized damage bill ($)",
+            "direction": "desc",
+            "display": "integer",
+            "aggregation": "best",
+            "minimumMatches": 1
+          }
+        ]
+      },
+      "delivery": {
+        "mode": "worker-route",
+        "origin": "https://mann-cool-ballroom.novox-robot.workers.dev",
+        "workerName": "mann-cool-ballroom",
+        "routePatterns": [
+          "mann.cool/ballroom",
+          "mann.cool/ballroom/*"
+        ]
+      },
+      "status": "published"
     }
   ]
 }
