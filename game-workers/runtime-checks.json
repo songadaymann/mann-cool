@@ -38,5 +38,6 @@
   "mack": { "paths": ["assets/index-IcULTLts.js", "assets/sound/footsteps-run.ogg", "assets/world/village-kit.glb"] },
   "leave": { "paths": ["og.jpg", "credits.txt", "models/Business_Male_01.glb"] },
   "huang": { "paths": ["credits.txt", "version.json", "models/likeness/huang_rigged.glb"] },
-  "pnp": { "paths": ["vendor/three.module.min.js", "src/main.js", "src/mann-cool-board.js"] }
+  "pnp": { "paths": ["vendor/three.module.min.js", "src/main.js", "src/mann-cool-board.js"] },
+  "ballroom": { "paths": ["music/i-want-the-ballroom-blown-up.mp3", "models/kaiju/kaiju.glb", "fonts/anton-400.woff2"] }
 }

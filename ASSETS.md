@@ -32,6 +32,12 @@ Code is MIT; media retains separate terms. Jonathan Mann original media is CC BY
 - `public/game-gifs/pnp.gif`: recorded from the game itself (`brand/gif.mjs` in the game project): level 2 (Terracotta Flats), seed 3, the game's own scripted pilot idling until the bots reach the slash, then running in; 540x810 frames stepped at 10 fps, 8 fps, 360x540, 112 colors, about 6 s. No trailer for the game was in GADtrailers yet.
 - The game's source is not public.
 
+## Bang Bang Ballroom, added 2026-12-09
+
+- `public/covers/ballroom.webp`: no image-generation step. The catalog's cartridge (the `pnp.webp` silhouette) with a new label laid out in HTML in the game's own Breaking UI (its Anton / Barlow Semi Condensed fonts, navy, red and yellow, the BNN bug) around one frame of the game's own footage: Destruction mode, C4 on all twelve columns plus a rocket volley, 7.0 s after detonation, rendered frame by frame from the real game. The label keeps the cartridge's own rounded corners.
+- `public/game-gifs/ballroom.gif`: the same capture (720x1080, the game's ad-capture rig, HUD hidden), 2.5-8.0 s, 8 fps, 360x540, 128 colors. The game's launch ad was still being cut, so the loop is not from a trailer yet.
+- Music in the game: "I Want The Ballroom Blown Up" by Jonathan Mann (Song A Day), a remix of Jennifer Welch. The game's source is not public; its credits are in Settings > Credits.
+
 ## Paid assets
 
 No paid source pack was added for this publication.
