@@ -28,7 +28,8 @@
     "6403": "Ae4_LoWgHGY",
     "6406": "hVdKRnZR5xQ",
     "6412": "Xvtff62SU9I",
-    "6497": "RGfxVlO-DrE"
+    "6497": "RGfxVlO-DrE",
+    "6563": "RLwAehXGGCU"
   },
   "games": [
     {
@@ -2186,6 +2187,80 @@
         ]
       },
       "status": "published"
+    },
+    {
+      "id": 47,
+      "slug": "back",
+      "title": "Four Steps Back",
+      "description": "JD Vance said that every time we take one step back, we turn around and take three steps forward. Do the math: that's four steps back. Dance Santa Vance backward through American history, past every right we ever won, all the way to the Big Bang. A parody.",
+      "cover": "/covers/back.webp",
+      "hoverGif": "/game-gifs/back.gif",
+      "tags": [
+        "political",
+        "funny"
+      ],
+      "catalogOrder": 47,
+      "publishedAt": "2026-12-24",
+      "deviceSupport": {
+        "mobile": true,
+        "tablet": true,
+        "desktop": true
+      },
+      "leaderboard": {
+        "enabled": true,
+        "direction": "desc",
+        "variants": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "boards": [
+          {
+            "variant": "easy",
+            "label": "Easy",
+            "metric": "steps",
+            "metricLabel": "Steps back in one run",
+            "direction": "desc",
+            "display": "integer",
+            "aggregation": "player-best",
+            "minimumMatches": 1
+          },
+          {
+            "variant": "medium",
+            "label": "Medium",
+            "metric": "steps",
+            "metricLabel": "Steps back in one run",
+            "direction": "desc",
+            "display": "integer",
+            "aggregation": "player-best",
+            "minimumMatches": 1
+          },
+          {
+            "variant": "hard",
+            "label": "Hard",
+            "metric": "steps",
+            "metricLabel": "Steps back in one run",
+            "direction": "desc",
+            "display": "integer",
+            "aggregation": "player-best",
+            "minimumMatches": 1
+          }
+        ]
+      },
+      "delivery": {
+        "mode": "worker-route",
+        "origin": "https://mann-cool-back.novox-robot.workers.dev",
+        "workerName": "mann-cool-back",
+        "routePatterns": [
+          "mann.cool/back",
+          "mann.cool/back/*"
+        ]
+      },
+      "status": "published",
+      "sourceUrl": null,
+      "songs": [
+        6563
+      ]
     }
   ]
 }

@@ -38,6 +38,12 @@ Code is MIT; media retains separate terms. Jonathan Mann original media is CC BY
 - `public/game-gifs/ballroom.gif`: the same capture (720x1080, the game's ad-capture rig, HUD hidden), 2.5-8.0 s, 8 fps, 360x540, 128 colors. The game's launch ad was still being cut, so the loop is not from a trailer yet.
 - Music in the game: "I Want The Ballroom Blown Up" by Jonathan Mann (Song A Day), a remix of Jennifer Welch. The game's source is not public; its credits are in Settings > Credits.
 
+## Four Steps Back, added 2026-12-24
+
+- `public/covers/back.webp`: no image-generation step for the cover itself. The catalog's cartridge (the `pnp.webp` silhouette) with a new label laid out in HTML in the game's own type (Caprasimo, SIL Open Font License) around one frame of the game (`tools/mann-cool/cover.mjs` in the game project): Santa Vance in the air in front of a giant wooden Trump nutcracker. Both figures are the game's own 3D models, made with Meshy AI from pictures made for the game (likenesses of JD Vance and Donald Trump; the game is satire).
+- `public/game-gifs/back.gif`: recorded from the game itself (`tools/mann-cool/gif.mjs` in the game project), the run up to and past MARRIAGE EQUALITY with Trump springing up behind it; 360x540, 40 frames, 5.0 s. The game's launch ad was still being cut, so the loop is not from a trailer yet.
+- Music in the game: "Everytime We Take 1 Step Back, We Turn Around, Take 3 Steps Forward (Vance Remix)" by Jonathan Mann (Song A Day #6563). The game's source is not public.
+
 ## Paid assets
 
 No paid source pack was added for this publication.
