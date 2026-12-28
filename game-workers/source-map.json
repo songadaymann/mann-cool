@@ -21,7 +21,7 @@
   "cyber": { "assets": "games/MUSCLE-car/godot-project/export/web" },
   "punkmatch": {
     "assets": "games/cryptopunk-match/out",
-    "rewriteRoots": ["_next", "404", "index.txt", "music", "punks", "punks-metadata.json", "traits"]
+    "rewriteRoots": ["_next", "404", "index.txt", "music/", "punks", "punks-metadata.json", "traits"]
   },
   "beepleblox": { "assets": "games/beeple-dildo" },
   "doge": { "assets": "games/flying-doge/WEBgl/doge806" },

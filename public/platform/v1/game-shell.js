@@ -9,9 +9,110 @@
   const leaderboardLimit = Math.min(100, Math.max(1, Math.floor(Number(script?.dataset.leaderboardLimit)) || 25));
   // Games opt in to the "Save your scores" panel; every game gets window.mannCool.player.
   const playerIdentityEnabled = script?.dataset.playerIdentity === "true";
-  const homeTop = slug === "windows"
-    ? "max(68px,calc(env(safe-area-inset-top) + 68px))"
-    : "max(12px,env(safe-area-inset-top))";
+  // Several games draw their HUD inside a canvas, where DOM hit testing can't
+  // see it. Keep the controls clear without scaling the canvas or its input coordinates.
+  const compact = `
+    .home,.action { width:44px; min-height:44px; padding:0; justify-content:center; }
+    .home span { display:none; }
+    .home b { font-size:20px; }
+  `;
+  const below = (y) => `.home,.actions { top:max(${y}px,env(safe-area-inset-top)); }`;
+  const dock = (align, edge = "top", offset = 12) => `
+    ${compact}
+    .controls {
+      position:absolute; inset:0; display:flex; gap:8px; justify-content:${align}; align-items:${edge === "top" ? "flex-start" : "flex-end"};
+      padding-left:max(12px,env(safe-area-inset-left)); padding-right:max(12px,env(safe-area-inset-right));
+      padding-${edge}:max(${offset}px,env(safe-area-inset-${edge}));
+    }
+    .home,.actions { position:relative; inset:auto; }
+  `;
+  const narrow = (width, css) => `@media (max-width:${width}px) { ${css} }`;
+  const left = dock("flex-start");
+  const right = dock("flex-end");
+  const center = dock("center");
+  const portraitRight = `@media (orientation:portrait) { ${right} }`;
+  const bottomLeft = dock("flex-start", "bottom");
+  const bottomRight = dock("flex-end", "bottom");
+  const corners = compact + ".actions { flex-direction:column; }";
+  const scrollPage = ":host { position:absolute; height:0; bottom:auto; }";
+  const hellBoard = location.pathname.startsWith("/hell/leaderboard");
+  const gameLayout = {
+    // Mack's life meter sits opposite the timer. On phones the crew list
+    // occupies the next row on the left, with the joystick at the bottom.
+    mack: left + narrow(480, `
+      .controls { justify-content:space-between; }
+      .actions { top:74px; }
+      @media (max-width:340px) { .actions { flex-direction:column; } }
+    `),
+    hell: hellBoard ? scrollPage : narrow(1260, compact + below(52) + narrow(480, corners)),
+    ctn: right,
+    // Keep the score and music toggle clear, and avoid the central video on short screens.
+    "coldplay-canoodle": center + `@media (max-height:420px) {
+      .controls { justify-content:space-between; }
+      ${below(46)}
+    }`,
+    // p(DOOM) positions its controls 146px down during touch play. Its own
+    // menus use that space, so restore the top row until onboarding closes.
+    pdoom: `@media (pointer:coarse) {
+      .controls .home,.controls .actions { top:var(--mc-onboarding-top,146px); }
+    }`,
+    windows: ".home { top:calc(68px + env(safe-area-inset-top)); }",
+    penisvagina: compact + below(84),
+    chonksisyphus: bottomLeft,
+    meelode: corners, // keep to the sides of the simulated monitor
+    cyber: left,
+    flighttosfo: narrow(1024, compact + below(70)),
+    loki: left,
+    dream: right + narrow(760, bottomRight),
+    tallgrass: right,
+    dontscroll: narrow(1280, bottomLeft),
+    beepleblox: bottomLeft + narrow(720, dock("flex-end", "top", 80)),
+    "100goombas": compact + below(68),
+    protectgreenland: right,
+    rcs: compact + below(88) + narrow(960, corners), // City adds a collection count at top left
+    kevin: dock("flex-start", "top", 108),
+    sledding: bottomLeft,
+    punkmatch: scrollPage,
+    pong: scrollPage + narrow(920, compact),
+    girlscouts: left + narrow(680, bottomLeft),
+    punkfling: dock("flex-start", "top", 80),
+    lidstaysclosed: right,
+    towerofpunks: narrow(760, corners),
+    armfulofpunks: narrow(960, center),
+    // In portrait the fitted playfields can reach the screen edges.
+    // Fill and Time sit just inside a centered 400 × 711 canvas.
+    oil: narrow(880, compact) + narrow(660, `@media (max-height:840px) {
+      .home,.actions { top:max(12px,env(safe-area-inset-top),calc(50dvh - 300px)); }
+    }`),
+    punksinspace: portraitRight,
+    perilouspenguin: portraitRight,
+    kombatice: narrow(760, corners),
+  }[slug] || "";
+
+  // Scrolling games need a real first row. A few fixed HUDs already reserve
+  // space during play but miss it during loading or on the title screen.
+  const pageLayout = {
+    poop: `@media (max-height:740px) {
+      #game-shell > .screen:not(#title-screen) {
+        box-sizing:border-box; border-top:calc(68px + env(safe-area-inset-top)) solid transparent;
+        padding-top:8px; overflow-y:auto; touch-action:pan-y; align-content:safe center;
+      }
+    }`,
+    pdoom: `html:has(#onboarding:not([hidden])) > mann-cool-game-shell {
+      --mc-onboarding-top:max(12px,env(safe-area-inset-top));
+    }`,
+    beepleblox: `@media (max-width:720px) and (orientation:portrait) {
+      #instructions { border-top:136px solid transparent; justify-content:safe center; }
+    }`,
+    pong: narrow(760, "body #root { padding-top:calc(68px + env(safe-area-inset-top)); }"),
+    punkmatch: "body { padding-top:calc(68px + env(safe-area-inset-top)); }",
+    hell: hellBoard ? "body { padding-top:calc(68px + env(safe-area-inset-top)); }" : "",
+    leave: `@media (max-width:700px) and (orientation:portrait) {
+      #hud > #timer { top:max(calc(68px + env(safe-area-inset-top)),var(--hudstack,244px)); }
+    }`,
+    towerofpunks: narrow(440, "#game-title { font-size:clamp(10px,3vw,14px); padding-inline:6px; }"),
+    pnp: narrow(1200, "#msg.on.title { padding-top:calc(68px + env(safe-area-inset-top)); }"),
+  }[slug];
   const defaultShellTheme = {
     paper: "#f8f7f2",
     ink: "#171714",
@@ -224,6 +325,11 @@
 
     connectedCallback() {
       shellElement = this;
+      if (pageLayout) {
+        const style = document.createElement("style");
+        style.textContent = pageLayout;
+        document.head.append(style);
+      }
       this.render();
       this.bindEvents();
       this.loadConfig();
@@ -232,11 +338,12 @@
     render() {
       this.shadowRoot.innerHTML = `
         <style>
-          :host { ${shellThemeCss}; position:fixed; inset:0; z-index:2147483000; pointer-events:none; font:700 14px/1.2 var(--shell-font); color:var(--ink); }
+          :host { ${shellThemeCss}; position:fixed; inset:0; max-width:100dvw; max-height:100dvh; z-index:2147483000; pointer-events:none; font:700 14px/1.2 var(--shell-font); color:var(--ink); }
           *,*::before,*::after { box-sizing:border-box; }
           button,a { font:inherit; }
           button,a,.panel,.backdrop { pointer-events:auto; }
-          .home { position:absolute; top:${homeTop}; left:max(12px,env(safe-area-inset-left)); display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 13px; border:2px solid var(--ink); border-radius:var(--control-radius); color:var(--ink); background:var(--paper); box-shadow:4px 4px 0 var(--ink); text-decoration:none; text-transform:uppercase; letter-spacing:.045em; }
+          .controls { display:contents; }
+          .home { position:absolute; top:max(12px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-left)); display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 13px; border:2px solid var(--ink); border-radius:var(--control-radius); color:var(--ink); background:var(--paper); box-shadow:4px 4px 0 var(--ink); text-decoration:none; text-transform:uppercase; letter-spacing:.045em; }
           .home:hover,.home:focus-visible { outline:3px solid var(--focus); outline-offset:2px; color:var(--paper); background:var(--ink); box-shadow:2px 2px 0 var(--ink); transform:translate(2px,2px); }
           .home b { font-size:16px; }
           .actions { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); display:flex; gap:8px; }
@@ -246,13 +353,13 @@
           .tip:hover,.tip:focus-visible { color:var(--paper); background:var(--ink); }
           .tip[hidden] { display:none; }
           .menu-button { font-size:20px; }
-          .menu { position:absolute; top:0; right:72px; width:min(280px,calc(100vw - 96px)); padding:0; border:2px solid var(--ink); border-radius:var(--control-radius); color:var(--ink); background:var(--paper); box-shadow:6px 6px 0 var(--ink); }
+          .menu { position:fixed; pointer-events:auto; width:min(280px,calc(100dvw - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)))); overflow:auto; overscroll-behavior:contain; padding:0; border:2px solid var(--ink); border-radius:var(--control-radius); color:var(--ink); background:var(--paper); box-shadow:6px 6px 0 var(--ink); }
           .menu[hidden] { display:none; }
           .menu-title { margin:0; padding:13px; overflow:hidden; color:var(--muted); font-size:11px; letter-spacing:.08em; text-overflow:ellipsis; text-transform:uppercase; white-space:nowrap; }
           .menu button,.menu a { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:46px; padding:0 13px; border:0; border-top:2px solid var(--rule); border-radius:0; color:var(--ink); background:var(--paper); text-align:left; text-decoration:none; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
           .menu button:hover,.menu button:focus-visible,.menu a:hover,.menu a:focus-visible { outline:3px solid var(--focus); outline-offset:-3px; color:var(--paper); background:var(--ink); }
           .menu a[data-game-link] { gap:12px; padding-top:11px; padding-bottom:11px; line-height:1.25; }
-          .backdrop { position:fixed; inset:0; display:grid; place-items:center; padding:20px; background:rgba(0,0,0,.66); backdrop-filter:blur(8px); }
+          .backdrop { position:fixed; inset:0; max-width:100dvw; max-height:100dvh; display:grid; place-items:center; padding:20px; background:rgba(0,0,0,.66); backdrop-filter:blur(8px); }
           .backdrop[hidden] { display:none; }
           .panel { position:relative; width:min(620px,100%); max-height:min(720px,calc(100dvh - 40px)); padding:clamp(24px,5vw,42px); border:3px solid var(--accent); border-radius:var(--panel-radius); color:var(--panel-ink); background:var(--panel); box-shadow:10px 10px 0 var(--ink),0 30px 100px rgba(0,0,0,.58); overflow:auto; }
           .close { position:absolute; top:17px; right:17px; display:grid; place-items:center; width:42px; height:42px; border:2px solid var(--panel-ink); border-radius:var(--control-radius); color:var(--panel-ink); background:var(--field); font-size:24px; cursor:pointer; }
@@ -299,7 +406,6 @@
           @media (max-width:720px) {
             .actions { top:max(10px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); bottom:auto; }
             .action { width:54px; min-height:46px; }
-            .menu { top:54px; right:0; bottom:auto; width:min(260px,calc(100vw - 20px)); }
             .backdrop { align-items:end; padding:10px; }
             .panel { max-height:calc(100dvh - 20px); border-radius:22px; }
             .leaderboard-tabs.many { grid-template-columns:repeat(5,minmax(42px,1fr)); max-height:200px; }
@@ -307,23 +413,26 @@
           }
           @media (max-height:520px) and (orientation:landscape) {
             .actions { top:max(10px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); bottom:auto; display:flex; }
-            .menu { top:0; right:62px; bottom:auto; }
           }
+          @media (max-width:400px) { ${compact} }
+          ${gameLayout}
           @media (prefers-reduced-motion:reduce) { * { transition:none!important; } }
         </style>
-        <a class="home" href="https://mann.cool/" aria-label="Back to mann.cool"><b aria-hidden="true">←</b><span>Back to mann.cool</span></a>
-        <div class="actions">
-          <a class="action tip" data-tip target="_blank" rel="noopener noreferrer" hidden><span aria-hidden="true">$</span><span>Tip</span></a>
-          <button class="action menu-button" type="button" aria-label="Open game menu" aria-expanded="false">☰</button>
-          <div class="menu" hidden>
-            <p class="menu-title"></p>
-            ${leaderboardEnabled
-              ? (leaderboardUrl
-                ? `<a href="${leaderboardUrl}"><span>Leaderboard</span><span>↗</span></a>`
-                : '<button type="button" data-open="leaderboard"><span>Leaderboard</span><span>↗</span></button>')
-              : ""}
-            ${playerIdentityEnabled ? '<button type="button" data-open="player"><span data-player-menu>Save your scores</span><span>↗</span></button>' : ""}
-            <a data-support target="_blank" rel="noopener noreferrer"><span>Patronage</span><span>↗</span></a>
+        <div class="controls">
+          <a class="home" href="https://mann.cool/" aria-label="Back to mann.cool" title="Back to mann.cool"><b aria-hidden="true">←</b><span>Back to mann.cool</span></a>
+          <div class="actions">
+            <a class="action tip" data-tip target="_blank" rel="noopener noreferrer" hidden><span aria-hidden="true">$</span><span>Tip</span></a>
+            <button class="action menu-button" type="button" aria-label="Open game menu" aria-expanded="false">☰</button>
+            <div class="menu" hidden>
+              <p class="menu-title"></p>
+              ${leaderboardEnabled
+                ? (leaderboardUrl
+                  ? `<a href="${leaderboardUrl}"><span>Leaderboard</span><span>↗</span></a>`
+                  : '<button type="button" data-open="leaderboard"><span>Leaderboard</span><span>↗</span></button>')
+                : ""}
+              ${playerIdentityEnabled ? '<button type="button" data-open="player"><span data-player-menu>Save your scores</span><span>↗</span></button>' : ""}
+              <a data-support target="_blank" rel="noopener noreferrer"><span>Patronage</span><span>↗</span></a>
+            </div>
           </div>
         </div>
         <div class="backdrop" data-modal="leaderboard" hidden>
@@ -385,15 +494,42 @@
     bindEvents() {
       const menuButton = this.shadowRoot.querySelector(".menu-button");
       const menu = this.shadowRoot.querySelector(".menu");
-      menuButton.addEventListener("click", () => {
-        const open = menu.hidden;
+      // Open towards the available space, including after rotating a phone.
+      const positionMenu = () => {
+        if (menu.hidden) return;
+        const actions = menuButton.parentElement.getBoundingClientRect();
+        const home = this.shadowRoot.querySelector(".home").getBoundingClientRect();
+        const top = Math.min(home.top, actions.top);
+        const bottom = Math.max(home.bottom, actions.bottom);
+        const height = document.documentElement.clientHeight;
+        const above = top > height - bottom;
+        const gap = 10;
+        menu.style.top = above ? "auto" : `${bottom + gap}px`;
+        menu.style.bottom = above ? `${innerHeight - top + gap}px` : "auto";
+        menu.style.maxHeight = `${(above ? top : height - bottom) - 2 * gap}px`;
+        menu.style.right = "auto";
+        menu.style.left = `max(12px,env(safe-area-inset-left),${actions.right - menu.offsetWidth}px)`;
+      };
+      const setMenuOpen = (open) => {
         menu.hidden = !open;
         menuButton.setAttribute("aria-expanded", String(open));
-      });
+        positionMenu();
+      };
+      menuButton.addEventListener("click", () => setMenuOpen(menu.hidden));
+      window.addEventListener("resize", positionMenu);
+      // Tip can arrive after the player opens the menu.
+      new ResizeObserver(positionMenu).observe(menuButton.parentElement);
+      window.addEventListener("scroll", () => { if (!menu.hidden) setMenuOpen(false); });
+      document.addEventListener("pointerdown", (event) => {
+        if (!menu.hidden && !event.composedPath().includes(this)) setMenuOpen(false);
+      }, true);
+      // A tap on the shell must not also shoot, jump or start a game.
+      for (const type of ["pointerdown", "mousedown", "touchstart", "click"]) {
+        this.addEventListener(type, (event) => event.stopPropagation());
+      }
       this.shadowRoot.querySelectorAll("[data-open]").forEach((button) => {
         button.addEventListener("click", () => {
-          menu.hidden = true;
-          menuButton.setAttribute("aria-expanded", "false");
+          setMenuOpen(false);
           this.openModal(button.dataset.open);
         });
       });
@@ -411,7 +547,12 @@
         this.loadLeaderboard();
       });
       window.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") this.shadowRoot.querySelectorAll(".backdrop:not([hidden])").forEach((modal) => this.closeModal(modal));
+        if (event.key !== "Escape") return;
+        if (!menu.hidden) {
+          setMenuOpen(false);
+          menuButton.focus();
+        }
+        this.shadowRoot.querySelectorAll(".backdrop:not([hidden])").forEach((modal) => this.closeModal(modal));
       });
       const playerPanel = this.shadowRoot.querySelector('[data-modal="player"]');
       if (playerPanel) {

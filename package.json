@@ -21,6 +21,7 @@
     "leaderboard:moderate": "node scripts/moderate-leaderboard.mjs",
     "test:external-plays": "node --test tests/external-plays.test.mjs",
     "test:lab": "node --test tests/lab-catalog.test.mjs",
+    "test:game-shell": "node scripts/verify-game-shell.mjs",
     "test:game-results": "node --test tests/game-results.test.mjs"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.3",
     "esbuild": "0.28.1",
+    "playwright-core": "^1.62.1",
     "vite": "^8.1.4",
     "wrangler": "^4.120.0"
   },

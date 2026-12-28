@@ -4,7 +4,7 @@ import { handlePlatformApi, recordTipClick } from "./platform-api.js";
 import { handlePlayerApi, handleWalletsApi } from "./player-identity.js";
 
 const PLATFORM_ENDPOINTS = new Set(["plays", "tip-clicks", "guestbook", "comments", "leaderboard", "community-levels"]);
-const GAME_SHELL_VERSION = "20261113-boardlimit1";
+const GAME_SHELL_VERSION = "20261228-overlay1";
 
 function platformConfig(request, env) {
   // A game's shell passes ?slug= to get that game's song and source links.
